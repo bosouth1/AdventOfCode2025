@@ -22,8 +22,9 @@ public class Password {
 
             int transformation = Integer.parseInt(input.substring(1));
 
-            while (transformation > 100) {
+            while (transformation >= 100) {
                 transformation -= 100;
+                password += 1;
             }
             
             if (input.startsWith("L")) {
@@ -32,16 +33,19 @@ public class Password {
 
             if (currentPosition + transformation > 99) {
                 currentPosition = currentPosition + transformation - 100;
+                password += 1;
             } else if (currentPosition + transformation < 0) {
+                if (currentPosition == 0) {
+                    password--;
+                }
                 currentPosition = 100 + transformation + currentPosition;
+                password += 1;
+            } else if (currentPosition + transformation == 0) {
+                currentPosition = 0;
+                password += 1;
             } else {
                 currentPosition += transformation;
             }
-
-            if (currentPosition == 0) {
-                password += 1;
-            }
-            
         }
         return password;
     }
