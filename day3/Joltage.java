@@ -14,33 +14,45 @@ public class Joltage {
         Joltage joltage = new Joltage();
 
         List<String> inputStrings = joltage.readInputFile();
-        int maxJoltage = joltage.getMaxJoltage(inputStrings);
+        int maxJoltage = joltage.getMaxJoltageForTwo(inputStrings);
+
+        long maxJoltageTwelve = joltage.getMaxJoltageForTwelve(inputStrings);
 
         System.out.println(maxJoltage);
+        System.out.println(maxJoltageTwelve);
     }
 
-    private int getMaxJoltage(List<String> inputStrings) {
+    private int getMaxJoltageForTwo(List<String> inputStrings) {
         int maxJoltage = 0;
         for (String input : inputStrings) {
-            String maxDigit = getMaxDigit(input, true);
-            String secondString = input.substring(input.indexOf(maxDigit) + 1);
-            String secondDigit = getMaxDigit(secondString, false);
-            maxJoltage += Integer.parseInt(maxDigit + secondDigit);
+            maxJoltage += Integer.parseInt(getMaxJoltageString(input, 2));
         }
         return maxJoltage;
     }
 
-    private String getMaxDigit(String input, boolean firstDigit) {
+    private long getMaxJoltageForTwelve(List<String> inputStrings) {
+        long maxJoltage = 0;
+        for (String input : inputStrings) {
+            maxJoltage += Long.parseLong(getMaxJoltageString(input, 12));
+        }
+        return maxJoltage;
+    }
 
-        Set<String> digitSet = Arrays.stream(input.split("")).collect(Collectors.toSet());
+    private String getMaxJoltageString(String input, int digitCount) {
+        if (digitCount == 0) {
+            return "";
+        }
+        if (input.length() == digitCount) {
+            return input;
+        }
+        String stringToCheck = input.substring(0, input.length() - digitCount + 1);
+        Set<String> digitSet = Arrays.stream(stringToCheck.split("")).collect(Collectors.toSet());
         StringBuilder sb = new StringBuilder();
         digitSet.forEach(digit -> sb.append(digit));
         String condensedString = sb.toString();
         String maxDigit = condensedString.substring(condensedString.length() - 1);
-        if (firstDigit && input.indexOf(maxDigit) == input.length() - 1) {
-            maxDigit = condensedString.substring(condensedString.length() - 2, condensedString.length() - 1);
-        }
-        return maxDigit;
+
+        return maxDigit + getMaxJoltageString(input.substring(input.indexOf(maxDigit) + 1), digitCount - 1);
     } 
 
     private List<String> readInputFile() {
