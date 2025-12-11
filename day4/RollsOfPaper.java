@@ -3,7 +3,6 @@ import java.io.FileNotFoundException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
-import java.util.Set;
 
 public class RollsOfPaper {
 
@@ -12,8 +11,18 @@ public class RollsOfPaper {
 
         List<String> inputStrings = rollsOfPaper.readInputFile();
 
-        int getAccessibleRolls = rollsOfPaper.getAccessibleRolls(inputStrings);
-        System.out.println(getAccessibleRolls);
+        int getTotalAccessibleRolls = 0;
+        boolean looping = true;
+        while (looping) {
+            int getAccessibleRolls = rollsOfPaper.getAccessibleRolls(inputStrings);
+            if (getAccessibleRolls == 0) {
+                looping = false;
+            }
+            System.out.println(getAccessibleRolls);
+            getTotalAccessibleRolls += getAccessibleRolls;
+        }
+        
+        System.out.println(getTotalAccessibleRolls);
 
     }
 
@@ -25,29 +34,35 @@ public class RollsOfPaper {
             for (int j = 0; j < inputToCharArray.length; j++) {
                 if (inputToCharArray[j] == '@') {
                     List<Coordinate> coordinates = setCoordinates(input, inputStrings.size(), j, i);
-                    accessibleRolls += countRolls(coordinates, inputStrings);
+                    boolean isRollAccessible = isRollAccessible(coordinates, inputStrings);
+                    if (isRollAccessible) {
+                        accessibleRolls++;
+                        inputToCharArray[j] = 'x';
+                        inputStrings.set(i, new String(inputToCharArray));
+                    }
                 }
             }
+            inputStrings.set(i, inputStrings.get(i).replace("x", "."));
         }
         return accessibleRolls;
     }
 
     // treating it like a coordinate plane
-    private int countRolls(List<Coordinate> coordinates, List<String> inputStrings) {
-        int accessibleRolls = 0;
+    private boolean isRollAccessible(List<Coordinate> coordinates, List<String> inputStrings) {
+        boolean isRollAccessible = false;
         int rolls = 0;
         for (Coordinate coordinate : coordinates) {
             char character = inputStrings.get(coordinate.getY()).charAt(coordinate.getX());
-            if (character == '@') {
+            if (character == 'x' || character == '@') {
                 rolls++;
             }
         }
 
         if (rolls < 4) {
-            accessibleRolls++;
+            isRollAccessible = true;
         }
 
-        return accessibleRolls;
+        return isRollAccessible;
     }
 
     private List<Coordinate> setCoordinates(String inputString, int maxY, int x, int y) {
